@@ -4,7 +4,7 @@ using UnityEngine;
 public class GoalOrNothingMode : GameModeBase
 {
     [SerializeField]
-    private GoalOrNothingGameOverPanel goalOrNothingGameOverPanel;
+    private ResultsPanel resultsPanel;
     [SerializeField]
     private GameScorePanelBase gameScorePanel;
     
@@ -15,9 +15,9 @@ public class GoalOrNothingMode : GameModeBase
     {
         base.Initialize(gameManager);
         playerScore = gameManager.GetPlayerScore();
-        goalOrNothingGameOverPanel.gameObject.SetActive(false);
-        goalOrNothingGameOverPanel.OnHomeButtonClicked += OnHomeButtonClicked;
-        goalOrNothingGameOverPanel.OnRetryButtonClicked += OnRetryButtonClicked;
+        resultsPanel.Hide();
+        resultsPanel.OnHomeButtonClicked += OnHomeButtonClicked;
+        resultsPanel.OnRetryButtonClicked += OnRetryButtonClicked;
         Ball.OnKickComplete += OnKickResult;
         WindControl.Instance.RandomizeWindStrength();
     }
@@ -30,7 +30,7 @@ public class GoalOrNothingMode : GameModeBase
 
     private void OnHomeButtonClicked()
     {
-        goalOrNothingGameOverPanel.gameObject.SetActive(false);
+        resultsPanel.Hide();
         GameManager.SetGameState(GameStateEnum.Home);
     }
 
@@ -38,7 +38,7 @@ public class GoalOrNothingMode : GameModeBase
     {
         gameCanvasObject.SetActive(true);
         GameManager.SetGameState(GameStateEnum.GameKicking);
-        goalOrNothingGameOverPanel.gameObject.SetActive(false);
+        resultsPanel.Hide();
         gameOver = false;
         gameCanvasObject.SetActive(true);
     }
@@ -59,9 +59,9 @@ public class GoalOrNothingMode : GameModeBase
 
     public override void EndMode()
     {
-        goalOrNothingGameOverPanel.gameObject.SetActive(false);
-        goalOrNothingGameOverPanel.OnHomeButtonClicked -= OnHomeButtonClicked;
-        goalOrNothingGameOverPanel.OnRetryButtonClicked -= OnRetryButtonClicked;
+        resultsPanel.Hide();
+        resultsPanel.OnHomeButtonClicked -= OnHomeButtonClicked;
+        resultsPanel.OnRetryButtonClicked -= OnRetryButtonClicked;
         Ball.OnKickComplete -= OnKickResult;
     }
     
@@ -77,8 +77,7 @@ public class GoalOrNothingMode : GameModeBase
     {
         yield return new WaitForSeconds(delay);
         GameManager.SetGameState(GameStateEnum.GameOver);
-        goalOrNothingGameOverPanel.UpdateText(playerScore.GetScoreData);
-        goalOrNothingGameOverPanel.gameObject.SetActive(true);
+        resultsPanel.Show(gameMode, playerScore.GetScoreData, "MISSED IT!");
     }
     
     private void OnDestroy()

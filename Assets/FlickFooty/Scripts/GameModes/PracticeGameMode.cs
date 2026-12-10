@@ -4,7 +4,7 @@ using UnityEngine;
 public class PracticeGameMode : GameModeBase
 {
     [SerializeField]
-    private PracticeGameOverPanel gameOverPanel;
+    private ResultsPanel resultsPanel;
     private PlayerScore playerScore;
     
     public override void Initialize(GameManager gameManager)
@@ -12,21 +12,21 @@ public class PracticeGameMode : GameModeBase
         base.Initialize(gameManager);
         playerScore = this.gameManager.GetPlayerScore();
         Ball.OnKickComplete += OnKickResult;
-        gameOverPanel.OnHomeButtonClicked += OnHomeButtonClicked;
-        gameOverPanel.OnRetryButtonClicked += OnRetryButtonClicked;
+        resultsPanel.OnHomeButtonClicked += OnHomeButtonClicked;
+        resultsPanel.OnRetryButtonClicked += OnRetryButtonClicked;
         WindControl.Instance.RandomizeWindStrength();
     }
 
     private void OnRetryButtonClicked()
     {
-        gameOverPanel.gameObject.SetActive(false);
+        resultsPanel.Hide();
         GameManager.SetGameState(GameStateEnum.GameStarted);
         StartMode();
     }
 
     private void OnHomeButtonClicked()
     {
-        gameOverPanel.gameObject.SetActive(false);
+        resultsPanel.Hide();
         GameManager.SetGameState(GameStateEnum.Home);
     }
 
@@ -53,14 +53,14 @@ public class PracticeGameMode : GameModeBase
     public override void EndMode()
     {
         Ball.OnKickComplete -= OnKickResult;
-        gameOverPanel.OnHomeButtonClicked -= OnHomeButtonClicked;
-        gameOverPanel.OnRetryButtonClicked -= OnRetryButtonClicked;
+        resultsPanel.OnHomeButtonClicked -= OnHomeButtonClicked;
+        resultsPanel.OnRetryButtonClicked -= OnRetryButtonClicked;
     }
     
     public void GameOver()
     {
-        gameOverPanel.gameObject.SetActive(true);
+        StopAllCoroutines();
         GameManager.SetGameState(GameStateEnum.GameOver);
-        gameOverPanel.UpdateText(playerScore.GetScoreData);
+        resultsPanel.Show(gameMode, playerScore.GetScoreData, "SESSION OVER");
     }
 }

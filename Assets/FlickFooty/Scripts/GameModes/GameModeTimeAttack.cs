@@ -6,7 +6,7 @@ public class GameModeTimeAttack : GameModeBase
     [SerializeField]
     private TimeAttackGameScorePanel gameScorePanel;
     [SerializeField]
-    private TimeAttackGameOver gameOverUI;
+    private ResultsPanel resultsPanel;
     [SerializeField] private float timeLimit = 60f;
 
     private float timer;
@@ -20,9 +20,9 @@ public class GameModeTimeAttack : GameModeBase
     {
         base.Initialize(gameManager);
         playerScore = gameManager.GetPlayerScore();
-        gameOverUI.OnHomeButtonClicked += OnHomeButtonClicked;
-        gameOverUI.OnRetryButtonClicked += OnRetryButtonClicked;
-        gameOverUI.gameObject.SetActive(false);
+        resultsPanel.OnHomeButtonClicked += OnHomeButtonClicked;
+        resultsPanel.OnRetryButtonClicked += OnRetryButtonClicked;
+        resultsPanel.Hide();
         pauseTimer = true;
         Ball.OnKickComplete += OnKickResult;
         WindControl.Instance.RandomizeWindStrength();
@@ -36,7 +36,7 @@ public class GameModeTimeAttack : GameModeBase
 
     private void OnHomeButtonClicked()
     {
-        gameOverUI.gameObject.SetActive(false);
+        resultsPanel.Hide();
         gameScorePanel.gameObject.SetActive(false);
         GameManager.SetGameState(GameStateEnum.Home);
     }
@@ -56,7 +56,7 @@ public class GameModeTimeAttack : GameModeBase
         }
         gameCanvasObject.SetActive(true);
         gameScorePanel.gameObject.SetActive(true);
-        gameOverUI.gameObject.SetActive(false);
+        resultsPanel.Hide();
 
     }
     
@@ -68,14 +68,14 @@ public class GameModeTimeAttack : GameModeBase
 
     public override void EndMode()
     {
-        gameOverUI.gameObject.SetActive(false);
+        resultsPanel.Hide();
         gameScorePanel.gameObject.SetActive(false);
         gameOver = true;
         GameManager.SetGameState(GameStateEnum.Home);
-        gameOverUI.OnHomeButtonClicked -= OnHomeButtonClicked;
-        gameOverUI.OnRetryButtonClicked -= OnRetryButtonClicked;
+        resultsPanel.OnHomeButtonClicked -= OnHomeButtonClicked;
+        resultsPanel.OnRetryButtonClicked -= OnRetryButtonClicked;
         Destroy(gameScorePanel.gameObject);
-        Destroy(gameOverUI.gameObject);
+        Destroy(resultsPanel.gameObject);
         Ball.OnKickComplete -= OnKickResult;
     }
 
@@ -101,8 +101,7 @@ public class GameModeTimeAttack : GameModeBase
     private void GameOver()
     {
         gameOver = true;
-        gameOverUI.UpdateText(playerScore.GetScoreData);
-        gameOverUI.gameObject.SetActive(true);
+        resultsPanel.Show(gameMode, playerScore.GetScoreData, "TIME'S UP!");
         GameManager.SetGameState(GameStateEnum.GameOver);
     }
 
@@ -119,6 +118,8 @@ public class GameModeTimeAttack : GameModeBase
     private IEnumerator DelayMovePlayer(float delay)
     {
         yield return new WaitForSeconds(delay);
+        // A kick that lands just as time runs out must not restart play behind the results screen.
+        if (gameOver) yield break;
         gameManager.MovePlayerToRandomPosition();
         WindControl.Instance.RandomizeWindStrength();
         GameManager.SetGameState(GameStateEnum.GameKicking);

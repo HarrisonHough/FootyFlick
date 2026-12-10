@@ -4272,7 +4272,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 845476752}
-  - component: {fileID: 845476753}
   m_Layer: 0
   m_Name: GameOverPanel
   m_TagString: Untagged
@@ -4301,21 +4300,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &845476753
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 845476751}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed48d8d0c06a2e840b9befdab1432230, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  scoreText: {fileID: 481756387}
-  bestScoreText: {fileID: 1147095706}
-  playerScore: {fileID: 1097539131}
 --- !u!1 &882900401
 GameObject:
   m_ObjectHideFlags: 0
@@ -8047,7 +8031,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa8a7578993b6f040b50ee74d23ebb27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gameOverPanel: {fileID: 845476753}
+  gameOverPanel: {fileID: 0}
   optionsPanel: {fileID: 1488134193}
   homePanel: {fileID: 633547011}
 --- !u!1 &1731485556

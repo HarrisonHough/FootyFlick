@@ -14,6 +14,10 @@ public struct PlayerScoreData
     public int BinGoalCount;
     public int DropPuntKickCount;
     public int BananaKickCount;
+    /// <summary>Longest goal this game, in metres.</summary>
+    public float LongestGoalMetres;
+    /// <summary>Most goals in a row this game.</summary>
+    public int BestStreak;
 }
 
 public class PlayerScore : MonoBehaviour
@@ -48,6 +52,8 @@ public class PlayerScore : MonoBehaviour
         {
             case KickResult.Goal:
                 playerScoreData.GoalCount++;
+                playerScoreData.LongestGoalMetres = Mathf.Max(playerScoreData.LongestGoalMetres, kickData.DistanceMetres);
+                playerScoreData.BestStreak = Mathf.Max(playerScoreData.BestStreak, kickData.GoalStreak);
                 AddToScore(6);
                 AudioController.Instance.PlaySFX(AudioId.Score);
                 break;
