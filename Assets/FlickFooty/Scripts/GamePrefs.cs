@@ -10,6 +10,7 @@ public static class GamePrefs
     private const string PRACTICE_BEST_SCORE = "Practice_BestScore";
     private const string IN_THE_BIN_BEST_SCORE = "InTheBin_BestScore";
     private const string IN_THE_BIN_TUTORIAL_COMPLETE = "InTheBin_Tutorial_Complete";
+    private const string DAILY_TUTORIAL_COMPLETE = "Daily_Tutorial_Complete";
     
     public const string TUTORIAL_COMPLETE_PREFS = "TutorialComplete";
     public static int GetBestScore(GameModeEnum gameMode)
@@ -24,6 +25,8 @@ public static class GamePrefs
                 return PlayerPrefs.GetInt(PRACTICE_BEST_SCORE, 0);
             case GameModeEnum.InTheBin:
                 return PlayerPrefs.GetInt(IN_THE_BIN_BEST_SCORE, 0);
+            case GameModeEnum.DailyChallenge:
+                return DailyChallenge.BestToday;
             default:
                 return 0;
         }
@@ -45,6 +48,9 @@ public static class GamePrefs
             case GameModeEnum.InTheBin:
                 PlayerPrefs.SetInt(IN_THE_BIN_BEST_SCORE, score);
                 break;
+            case GameModeEnum.DailyChallenge:
+                DailyChallenge.SetBestToday(score);
+                break;
         }
         PlayerPrefs.Save();
     }
@@ -61,6 +67,8 @@ public static class GamePrefs
                 return PlayerPrefs.GetInt(TIME_ATTACK_TUTORIAL_COMPLETE, 0) == 1;
             case GameModeEnum.InTheBin:
                 return PlayerPrefs.GetInt(IN_THE_BIN_TUTORIAL_COMPLETE, 0) == 1;
+            case GameModeEnum.DailyChallenge:
+                return PlayerPrefs.GetInt(DAILY_TUTORIAL_COMPLETE, 0) == 1;
             default:
                 Debug.LogError($"Game mode {gameMode} not found.");
                 return false;
@@ -83,6 +91,9 @@ public static class GamePrefs
                 break;
             case GameModeEnum.InTheBin:
                 PlayerPrefs.SetInt(IN_THE_BIN_TUTORIAL_COMPLETE, 1);
+                break;
+            case GameModeEnum.DailyChallenge:
+                PlayerPrefs.SetInt(DAILY_TUTORIAL_COMPLETE, 1);
                 break;
         }
         PlayerPrefs.Save();

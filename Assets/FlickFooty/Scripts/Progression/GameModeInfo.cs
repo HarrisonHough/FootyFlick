@@ -7,6 +7,7 @@ public static class GameModeInfo
         GameModeEnum.GoalOrNothing => "ONLY SNAGS",
         GameModeEnum.RoundTheWorld => "ROUND THE WORLD",
         GameModeEnum.InTheBin => "IN THE BIN",
+        GameModeEnum.DailyChallenge => "DAILY CHALLENGE",
         _ => mode.ToString().ToUpperInvariant()
     };
 

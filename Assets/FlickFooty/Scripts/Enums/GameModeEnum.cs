@@ -7,5 +7,6 @@ public enum GameModeEnum
     TimeAttack,
     GoalOrNothing,
     RoundTheWorld,
-    InTheBin
+    InTheBin,
+    DailyChallenge
 }

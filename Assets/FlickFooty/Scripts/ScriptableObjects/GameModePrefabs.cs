@@ -8,6 +8,7 @@ public class GameModePrefabs : ScriptableObject
     public GoalOrNothingMode GoalOrNothingMode;
     public GameModeTimeAttack TimeAttackMode;
     public InTheBinMode InTheBinMode;
+    public DailyChallengeMode DailyChallengeMode;
 
     public GameModeBase GetGameMode(GameModeEnum gameModeEnum)
     {
@@ -21,6 +22,8 @@ public class GameModePrefabs : ScriptableObject
                 return TimeAttackMode;
             case GameModeEnum.InTheBin:
                 return InTheBinMode;
+            case GameModeEnum.DailyChallenge:
+                return DailyChallengeMode;
             case GameModeEnum.RoundTheWorld:
             default:
                 Debug.LogError($"Game mode {gameModeEnum} not found.");

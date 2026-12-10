@@ -23,8 +23,8 @@ public class ResultsPanel : GameOverPanelBase
     [SerializeField] private TMP_Text unlockText;
     [SerializeField] private RectTransform kickAgainButton;
 
-    /// <summary>Show results, save the best score and award coins.</summary>
-    public void Show(GameModeEnum mode, PlayerScoreData data, string title)
+    /// <summary>Show results, save the best score and award coins. A bonus (e.g. the daily streak) is added on top.</summary>
+    public void Show(GameModeEnum mode, PlayerScoreData data, string title, int bonusCoins = 0, string bonusLine = null)
     {
         var lockedBefore = new List<GameModeEnum>();
         foreach (var m in GameModeInfo.UnlockableModes)
@@ -37,6 +37,7 @@ public class ResultsPanel : GameOverPanelBase
         if (isNewBest) GamePrefs.SetBestScore(mode, data.Score);
 
         var coins = CoinRewards.ForGame(data, isNewBest);
+        coins += bonusCoins;
         Coins.Add(coins);
 
         var newlyUnlocked = new List<string>();
@@ -54,10 +55,11 @@ public class ResultsPanel : GameOverPanelBase
         accuracyText.text = data.KickCount > 0 ? $"{Mathf.RoundToInt(data.Accuracy)}%" : "-";
         longestText.text = data.LongestGoalMetres > 0 ? $"{Mathf.RoundToInt(data.LongestGoalMetres)}m" : "-";
         streakText.text = data.BestStreak > 0 ? $"x{data.BestStreak}" : "-";
-        unlockText.gameObject.SetActive(newlyUnlocked.Count > 0);
-        unlockText.text = newlyUnlocked.Count > 0 ? $"UNLOCKED: {string.Join(", ", newlyUnlocked)}!" : "";
+        var extraLine = newlyUnlocked.Count > 0 ? $"UNLOCKED: {string.Join(", ", newlyUnlocked)}!" : bonusLine;
+        unlockText.gameObject.SetActive(!string.IsNullOrEmpty(extraLine));
+        unlockText.text = extraLine ?? "";
 
-        Animate(coins, isNewBest, newlyUnlocked.Count > 0);
+        Animate(coins, isNewBest, !string.IsNullOrEmpty(extraLine));
     }
 
     private void Animate(int coins, bool isNewBest, bool unlockedSomething)
