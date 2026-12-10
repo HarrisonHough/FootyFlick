@@ -13,7 +13,15 @@ public class PracticeGameMode : GameModeBase
         playerScore = this.gameManager.GetPlayerScore();
         Ball.OnKickComplete += OnKickResult;
         gameOverPanel.OnHomeButtonClicked += OnHomeButtonClicked;
+        gameOverPanel.OnRetryButtonClicked += OnRetryButtonClicked;
         WindControl.Instance.RandomizeWindStrength();
+    }
+
+    private void OnRetryButtonClicked()
+    {
+        gameOverPanel.gameObject.SetActive(false);
+        GameManager.SetGameState(GameStateEnum.GameStarted);
+        StartMode();
     }
 
     private void OnHomeButtonClicked()
@@ -45,6 +53,8 @@ public class PracticeGameMode : GameModeBase
     public override void EndMode()
     {
         Ball.OnKickComplete -= OnKickResult;
+        gameOverPanel.OnHomeButtonClicked -= OnHomeButtonClicked;
+        gameOverPanel.OnRetryButtonClicked -= OnRetryButtonClicked;
     }
     
     public void GameOver()

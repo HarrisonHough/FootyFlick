@@ -17,7 +17,7 @@ public class GoalOrNothingGameOverPanel : GameOverPanelBase
             bestScore = score;
             GamePrefs.SetBestScore(GameModeEnum.GoalOrNothing, bestScore);
         }
-        scoreText.text = score.ToString();
+        scoreText.text = ScoreFormat.Afl(scoreData);
         // TODO - Add best score to UI with some NEW text or something
         bestScoreText.text = bestScore.ToString();
     }

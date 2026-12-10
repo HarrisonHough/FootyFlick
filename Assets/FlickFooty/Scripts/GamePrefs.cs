@@ -78,12 +78,37 @@ public static class GamePrefs
     
     public static bool IsGameModeUnlocked(GameModeEnum gameMode)
     {
+        if (gameMode == GameModeEnum.Practice) return true;
+        var progress = GetUnlockProgress(gameMode);
+        return progress.Target > 0 && progress.Current >= progress.Target;
+    }
+
+    public struct UnlockProgress
+    {
+        public GameModeEnum RequiredMode;
+        public int Current;
+        public int Target;
+        public float Normalized => Target <= 0 ? 0f : Mathf.Clamp01((float)Current / Target);
+    }
+
+    /// <summary>Best score in the prerequisite mode versus the score needed to unlock this mode.</summary>
+    public static UnlockProgress GetUnlockProgress(GameModeEnum gameMode)
+    {
         return gameMode switch
         {
-            GameModeEnum.Practice => true,
-            GameModeEnum.TimeAttack => GetBestScore(GameModeEnum.Practice) >= 100,
-            GameModeEnum.GoalOrNothing => GetBestScore(GameModeEnum.TimeAttack) > 66,
-            _ => false
+            GameModeEnum.TimeAttack => new UnlockProgress
+            {
+                RequiredMode = GameModeEnum.Practice,
+                Current = GetBestScore(GameModeEnum.Practice),
+                Target = 100
+            },
+            GameModeEnum.GoalOrNothing => new UnlockProgress
+            {
+                RequiredMode = GameModeEnum.TimeAttack,
+                Current = GetBestScore(GameModeEnum.TimeAttack),
+                Target = 66
+            },
+            _ => new UnlockProgress { RequiredMode = gameMode, Current = 0, Target = 0 }
         };
     }
     

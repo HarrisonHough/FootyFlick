@@ -1,26 +1,41 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class GameModePanel : CarouselElement
 {
     [SerializeField] private GameModeEnum gameMode;
-    [SerializeField] 
+    [SerializeField]
     private GameObject unlockedPanel;
-    [SerializeField] 
+    [SerializeField]
     private GameObject lockedPanel;
+    [Tooltip("Optional: shows e.g. \"67 / 100\" while the mode is locked.")]
+    [SerializeField]
+    private TMP_Text unlockProgressText;
+    [Tooltip("Optional: a Filled image used as a progress bar while the mode is locked.")]
+    [SerializeField]
+    private Image unlockProgressFill;
     public UnityEvent<GameModeEnum> OnGameModeSelected;
 
     private void OnEnable()
     {
-        if (GamePrefs.IsGameModeUnlocked(gameMode))
+        var unlocked = GamePrefs.IsGameModeUnlocked(gameMode);
+        unlockedPanel.SetActive(unlocked);
+        lockedPanel.SetActive(!unlocked);
+        if (!unlocked) UpdateUnlockProgress();
+    }
+
+    private void UpdateUnlockProgress()
+    {
+        var progress = GamePrefs.GetUnlockProgress(gameMode);
+        if (unlockProgressText != null)
         {
-            unlockedPanel.SetActive(true);
-            lockedPanel.SetActive(false);
+            unlockProgressText.text = $"{Mathf.Min(progress.Current, progress.Target)} / {progress.Target}";
         }
-        else
+        if (unlockProgressFill != null)
         {
-            unlockedPanel.SetActive(false);
-            lockedPanel.SetActive(true);
+            unlockProgressFill.fillAmount = progress.Normalized;
         }
     }
 

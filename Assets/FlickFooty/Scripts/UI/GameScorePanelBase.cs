@@ -15,6 +15,8 @@ public class GameScorePanelBase : MonoBehaviour
         Ball.OnKickComplete += OnKickComplete;
         PlayerScore.OnScoreUpdated += OnScoreUpdated;
         GameManager.OnGameStateChanged += OnGameStateChanged;
+        // The panel is created after GameStarted has already fired, so set the initial text here.
+        scoreText.text = ScoreFormat.Afl(0, 0, 0);
     }
 
     public void OnDestroy()
@@ -49,12 +51,12 @@ public class GameScorePanelBase : MonoBehaviour
     {
         if (playerScoreData.Score == 0)
         {
-            scoreText.text = playerScoreData.Score.ToString();
+            scoreText.text = ScoreFormat.Afl(playerScoreData);
             return;
         }
         scoreText.rectTransform.DOScale( new Vector3(1.2f, 1.2f, 1.2f), 0.3f).OnComplete(() =>
         {
-            scoreText.text = playerScoreData.Score.ToString();
+            scoreText.text = ScoreFormat.Afl(playerScoreData);
             scoreText.rectTransform.DOScale( new Vector3(1f, 1f, 1f), 0.2f);
         });
     }
@@ -79,7 +81,7 @@ public class GameScorePanelBase : MonoBehaviour
                 feedbackText.text = "OUT!";
                 break;
             case KickResult.Point:
-                feedbackText.text = "POINT!";
+                feedbackText.text = "BEHIND!";
                 break;
             case KickResult.None:
                 feedbackText.text = "NO SCORE!";
@@ -107,7 +109,7 @@ public class GameScorePanelBase : MonoBehaviour
     {
         SetUIVisibility(true);
         feedbackText.text = "";
-        scoreText.text = "0";
+        scoreText.text = ScoreFormat.Afl(0, 0, 0);
     }
     
     IEnumerator DelayClearNotificationText(float delay)

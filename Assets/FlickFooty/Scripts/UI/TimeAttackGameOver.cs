@@ -18,7 +18,7 @@ public class TimeAttackGameOver : GameOverPanelBase
             bestScore = score;
             GamePrefs.SetBestScore(GameModeEnum.TimeAttack, bestScore);
         }
-        scoreText.text = score.ToString();
+        scoreText.text = ScoreFormat.Afl(scoreData);
         // TODO - Add best score to UI with some NEW text or something
         bestScoreText.text = bestScore.ToString();
     }
