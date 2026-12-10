@@ -38,9 +38,17 @@ public class Ball : MonoBehaviour
         GameManager.OnGameStateChanged -= OnGameStateChanged;
     }
 
+    private static int goalStreak;
+
+    /// <summary>Called when a new game starts.</summary>
+    public static void ResetGoalStreak()
+    {
+        goalStreak = 0;
+    }
+
     private void OnEnable()
     {
-        currentKickData.Result = KickResult.None;
+        currentKickData = default;
         if(ballRigidbody == null)
         {
             ballRigidbody = GetComponent<Rigidbody>();
@@ -87,6 +95,8 @@ public class Ball : MonoBehaviour
             poolMember = GetComponent<PoolMember>();
         }
         disableScoring = false;
+        currentKickData = default;
+        currentKickData.LaunchPosition = transform.position;
         ActivateRigidbody();
         ballRigidbody.linearVelocity = velocity;
         Vector3 cameraRight = cameraTransform.right;
@@ -182,6 +192,7 @@ public class Ball : MonoBehaviour
         
         if(collision.gameObject.TryGetComponent(out IGoalPost goalPost))
         {
+            if (collision.contactCount > 0) currentKickData.CollisionPoint = collision.GetContact(0).point;
             switch(goalPost.GoalPostType)
             {
                 case GoalPostType.Goal:
@@ -238,8 +249,20 @@ public class Ball : MonoBehaviour
 
     private void BallScored()
     {
-        // Invoke the scoring event after the loop exits
-        Debug.Log("BallScored!");
+        // Several paths (trigger, post hit, off-screen, ball stopped) can end a kick; only report it once.
+        if (disableScoring) return;
+
+        var reachedGoals = currentKickData.Result is KickResult.Goal or KickResult.Point
+            or KickResult.HitGoalPost or KickResult.HitPointPost;
+        if (reachedGoals)
+        {
+            var delta = currentKickData.CollisionPoint - currentKickData.LaunchPosition;
+            delta.y = 0f;
+            currentKickData.DistanceMetres = delta.magnitude * KickData.MetresPerUnit;
+        }
+        goalStreak = currentKickData.Result == KickResult.Goal ? goalStreak + 1 : 0;
+        currentKickData.GoalStreak = goalStreak;
+
         OnKickComplete?.Invoke(currentKickData);
         disableScoring = true;
         if(poolMember != null)

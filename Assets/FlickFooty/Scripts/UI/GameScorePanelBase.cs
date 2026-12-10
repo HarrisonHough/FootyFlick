@@ -54,10 +54,13 @@ public class GameScorePanelBase : MonoBehaviour
             scoreText.text = ScoreFormat.Afl(playerScoreData);
             return;
         }
-        scoreText.rectTransform.DOScale( new Vector3(1.2f, 1.2f, 1.2f), 0.3f).OnComplete(() =>
+        // Unscaled so the score ticks over on time even during goal slow motion.
+        var rt = scoreText.rectTransform;
+        rt.DOKill(true);
+        rt.DOScale(new Vector3(1.2f, 1.2f, 1.2f), 0.3f).SetUpdate(true).OnComplete(() =>
         {
             scoreText.text = ScoreFormat.Afl(playerScoreData);
-            scoreText.rectTransform.DOScale( new Vector3(1f, 1f, 1f), 0.2f);
+            rt.DOScale(Vector3.one, 0.2f).SetUpdate(true);
         });
     }
 
@@ -72,39 +75,44 @@ public class GameScorePanelBase : MonoBehaviour
         feedbackText.text = "";
 
         
-        switch (kickData.Result)
+        var headline = kickData.Result switch
         {
-            case KickResult.Goal:
-                feedbackText.text = "GOAL!";
-                break;
-            case KickResult.OutOfBounds: 
-                feedbackText.text = "OUT!";
-                break;
-            case KickResult.Point:
-                feedbackText.text = "BEHIND!";
-                break;
-            case KickResult.None:
-                feedbackText.text = "NO SCORE!";
-                break;
-            case KickResult.HitGoalPost:
-                feedbackText.text = "HIT THE POST!";
-                break;
-            case KickResult.HitPointPost:
-                feedbackText.text = "OUT ON THE FULL!";
-                break;
-            case KickResult.BinGoal:
-                feedbackText.text = "SWISH!";
-                break;
-        }
-        
-        feedbackText.rectTransform.DOScale( new Vector3(1.2f, 1.2f, 1.2f), 0.3f).OnComplete(() =>
-        {
-            feedbackText.rectTransform.DOScale( new Vector3(1f, 1f, 1f), 0.2f);
-        });
+            KickResult.Goal => "GOAL!",
+            KickResult.OutOfBounds => "OUT!",
+            KickResult.Point => "BEHIND",
+            KickResult.None => "NO SCORE!",
+            KickResult.HitGoalPost => "POSTER!",
+            KickResult.HitPointPost => "OUT ON THE FULL!",
+            KickResult.BinGoal => "SWISH!",
+            _ => ""
+        };
+        feedbackText.text = headline + BuildSubline(kickData);
+
+        // Unscaled so the pop still snaps during goal slow motion.
+        var isGoal = kickData.Result == KickResult.Goal;
+        var rt = feedbackText.rectTransform;
+        rt.DOKill();
+        rt.localScale = Vector3.one * (isGoal ? 0.4f : 0.7f);
+        rt.DOScale(Vector3.one, isGoal ? 0.45f : 0.3f).SetEase(Ease.OutBack, isGoal ? 2.5f : 1.7f).SetUpdate(true);
         StopAllCoroutines();
         StartCoroutine(DelayClearNotificationText(2f));
     }
     
+    /// <summary>Second, smaller line under the headline, e.g. "38m - 3 IN A ROW".</summary>
+    private static string BuildSubline(KickData kickData)
+    {
+        var parts = new System.Collections.Generic.List<string>(2);
+        if (kickData.DistanceMetres > 0f && kickData.Result is KickResult.Goal or KickResult.Point or KickResult.HitGoalPost)
+        {
+            parts.Add($"{Mathf.RoundToInt(kickData.DistanceMetres)}m");
+        }
+        if (kickData.GoalStreak >= 2)
+        {
+            parts.Add($"{kickData.GoalStreak} IN A ROW");
+        }
+        return parts.Count == 0 ? "" : $"\n<size=45%>{string.Join(" - ", parts)}</size>";
+    }
+
     private void ResetUI()
     {
         SetUIVisibility(true);

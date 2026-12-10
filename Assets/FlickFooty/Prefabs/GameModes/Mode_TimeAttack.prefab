@@ -1910,6 +1910,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: TimeAttackScorePanel
       objectReference: {fileID: 0}
+    - target: {fileID: 9125848125562623239, guid: 7c5d44310eb6a9a419035de0af07e06a, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 680
+      objectReference: {fileID: 0}
+    - target: {fileID: 9125848125562623239, guid: 7c5d44310eb6a9a419035de0af07e06a, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 220
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2022,6 +2030,14 @@ PrefabInstance:
     - target: {fileID: 1909138532436114970, guid: da1b26397f9434906adc3af2bdf49d86, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5374428385261231255, guid: da1b26397f9434906adc3af2bdf49d86, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 680
+      objectReference: {fileID: 0}
+    - target: {fileID: 5374428385261231255, guid: da1b26397f9434906adc3af2bdf49d86, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 220
       objectReference: {fileID: 0}
     - target: {fileID: 7566143925798313303, guid: da1b26397f9434906adc3af2bdf49d86, type: 3}
       propertyPath: m_SizeDelta.x

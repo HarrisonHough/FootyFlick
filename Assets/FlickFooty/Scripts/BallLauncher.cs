@@ -17,9 +17,19 @@ public class BallLauncher : MonoBehaviour
 {
     [SerializeField] private Transform ballParent;
     [SerializeField] private Camera gameCamera;
-    [SerializeField] private float launchAngle = 45f;
     [SerializeField] private float maxLaunchForce = 10f;
     [SerializeField] private float maxSwipeDistance = 0.5f; // Proportion of screen height
+    [Tooltip("Launch force for the weakest valid swipe. Below ~8 the ball can't reach the closest kicking spot.")]
+    [SerializeField] private float minLaunchForce = 8f;
+    [Tooltip("How much swipe length (vs. swipe speed) decides power. Length is easier to control, so it dominates.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float swipeLengthWeight = 0.75f;
+    [Tooltip("Swipe speed (screen heights per second) that counts as a full-speed flick.")]
+    [SerializeField] private float fullSpeedSwipe = 3f;
+    [Tooltip("Maps 0-1 swipe power to 0-1 launch force. Leave linear for a predictable feel.")]
+    [SerializeField] private AnimationCurve powerCurve = AnimationCurve.Linear(0, 0, 1, 1);
+    [Tooltip("Harder kicks fly a little flatter, softer ones loop higher, like a real drop punt.")]
+    [SerializeField] private Vector2 launchAngleRange = new(48f, 42f);
     [SerializeField] private Pool ballPool;
     [SerializeField] private float minVerticalSwipe = 0.1f; // Minimum vertical swipe distance to be considered a valid swipe
     
@@ -182,13 +192,14 @@ public class BallLauncher : MonoBehaviour
             return Vector3.zero;
         }
 
-        // Calculate the swipe distance as a proportion of the screen height
-        var clampedDistance = Mathf.Clamp(swipeData.Distance, 0f, maxSwipeDistance);
-
-        // Determine the launch force based on the swipe distance and speed
-        var distanceFactor = clampedDistance / maxSwipeDistance;
-        var speedFactor = Mathf.Clamp(swipeData.Speed, 0f, 1f); // Assuming swipe speed is normalized between 0 and 1
-        var launchForce = (distanceFactor + speedFactor) * 0.5f * maxLaunchForce;
+        // Power comes mostly from swipe length (screen heights), with a little from swipe speed.
+        // Speed is in screen heights per second, so it's normalised against a "full speed" flick.
+        var lengthFactor = Mathf.Clamp01(swipeData.Distance / maxSwipeDistance);
+        var speedFactor = Mathf.Clamp01(swipeData.Speed / Mathf.Max(0.01f, fullSpeedSwipe));
+        var power01 = Mathf.Clamp01(powerCurve.Evaluate(
+            lengthFactor * swipeLengthWeight + speedFactor * (1f - swipeLengthWeight)));
+        var launchForce = Mathf.Lerp(minLaunchForce, maxLaunchForce, power01);
+        var angleDegrees = Mathf.Lerp(launchAngleRange.x, launchAngleRange.y, power01);
 
         // Get the camera's forward direction, ignoring the y component
         var cameraForward = gameCamera.gameObject.transform.forward;
@@ -202,7 +213,7 @@ public class BallLauncher : MonoBehaviour
         var launchDirection = (cameraRight * swipeData.SwipeVector.x + cameraForward * swipeData.SwipeVector.y).normalized;
 
         // Apply the launch angle to determine the velocity components
-        var angleRad = launchAngle * Mathf.Deg2Rad;
+        var angleRad = angleDegrees * Mathf.Deg2Rad;
         var velocity = launchDirection * launchForce * Mathf.Cos(angleRad);
         velocity.y = launchForce * Mathf.Sin(angleRad);
 

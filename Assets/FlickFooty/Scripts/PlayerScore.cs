@@ -102,6 +102,7 @@ public class PlayerScore : MonoBehaviour
     public void ResetScore()
     {
         GetScoreData = new PlayerScoreData();
+        Ball.ResetGoalStreak();
         OnScoreUpdated?.Invoke(GetScoreData);
     }
 }
