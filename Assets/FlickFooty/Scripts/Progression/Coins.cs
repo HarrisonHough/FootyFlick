@@ -41,7 +41,7 @@ public static class CoinRewards
 
     public static int ForGame(PlayerScoreData data, bool isNewBest)
     {
-        var coins = data.GoalCount * PerGoal + data.PointCount * PerBehind;
+        var coins = (data.GoalCount + data.BinGoalCount) * PerGoal + data.PointCount * PerBehind;
         if (data.BestStreak >= MinStreak) coins += data.BestStreak * PerStreakGoal;
         if (data.LongestGoalMetres >= LongGoalMetres) coins += LongGoalBonus;
         if (isNewBest) coins += NewBestBonus;

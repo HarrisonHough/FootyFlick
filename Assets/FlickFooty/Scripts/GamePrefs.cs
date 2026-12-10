@@ -8,6 +8,8 @@ public static class GamePrefs
     private const string TIME_ATTACK_TUTORIAL_COMPLETE = "TimeAttack_Tutorial_Complete";
     private const string PRACTICE_TUTORIAL_COMPLETE = "Practice_Tutorial_Complete";
     private const string PRACTICE_BEST_SCORE = "Practice_BestScore";
+    private const string IN_THE_BIN_BEST_SCORE = "InTheBin_BestScore";
+    private const string IN_THE_BIN_TUTORIAL_COMPLETE = "InTheBin_Tutorial_Complete";
     
     public const string TUTORIAL_COMPLETE_PREFS = "TutorialComplete";
     public static int GetBestScore(GameModeEnum gameMode)
@@ -20,6 +22,8 @@ public static class GamePrefs
                 return PlayerPrefs.GetInt(TIME_ATTACK_BEST_SCORE, 0);
             case GameModeEnum.Practice:
                 return PlayerPrefs.GetInt(PRACTICE_BEST_SCORE, 0);
+            case GameModeEnum.InTheBin:
+                return PlayerPrefs.GetInt(IN_THE_BIN_BEST_SCORE, 0);
             default:
                 return 0;
         }
@@ -38,6 +42,9 @@ public static class GamePrefs
             case GameModeEnum.Practice:
                 PlayerPrefs.SetInt(PRACTICE_BEST_SCORE, score);
                 break;
+            case GameModeEnum.InTheBin:
+                PlayerPrefs.SetInt(IN_THE_BIN_BEST_SCORE, score);
+                break;
         }
         PlayerPrefs.Save();
     }
@@ -52,6 +59,8 @@ public static class GamePrefs
                 return PlayerPrefs.GetInt(GOAL_OR_NOTHING_TUTORIAL_COMPLETE, 0) == 1;
             case GameModeEnum.TimeAttack:
                 return PlayerPrefs.GetInt(TIME_ATTACK_TUTORIAL_COMPLETE, 0) == 1;
+            case GameModeEnum.InTheBin:
+                return PlayerPrefs.GetInt(IN_THE_BIN_TUTORIAL_COMPLETE, 0) == 1;
             default:
                 Debug.LogError($"Game mode {gameMode} not found.");
                 return false;
@@ -72,13 +81,16 @@ public static class GamePrefs
             case GameModeEnum.TimeAttack:
                 PlayerPrefs.SetInt(TIME_ATTACK_TUTORIAL_COMPLETE, 1);
                 break;
+            case GameModeEnum.InTheBin:
+                PlayerPrefs.SetInt(IN_THE_BIN_TUTORIAL_COMPLETE, 1);
+                break;
         }
         PlayerPrefs.Save();
     }
     
     public static bool IsGameModeUnlocked(GameModeEnum gameMode)
     {
-        if (gameMode == GameModeEnum.Practice) return true;
+        if (gameMode is GameModeEnum.Practice or GameModeEnum.InTheBin) return true;
         var progress = GetUnlockProgress(gameMode);
         return progress.Target > 0 && progress.Current >= progress.Target;
     }

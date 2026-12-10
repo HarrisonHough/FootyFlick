@@ -116,5 +116,10 @@ public class GameManager : MonoBehaviour
         player.MoveToPosition(position);
     }
 
+    public void MovePlayerToPosition(Vector3 position, Vector3 lookAt)
+    {
+        player.MoveToPosition(position, lookAt);
+    }
+
 }
 

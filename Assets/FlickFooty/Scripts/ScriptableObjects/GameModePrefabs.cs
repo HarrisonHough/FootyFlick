@@ -7,6 +7,7 @@ public class GameModePrefabs : ScriptableObject
     [FormerlySerializedAs("practiceMode")] [FormerlySerializedAs("trainingMode"),FormerlySerializedAs("TutorialMode")] public PracticeGameMode practiceGameMode;
     public GoalOrNothingMode GoalOrNothingMode;
     public GameModeTimeAttack TimeAttackMode;
+    public InTheBinMode InTheBinMode;
 
     public GameModeBase GetGameMode(GameModeEnum gameModeEnum)
     {
@@ -18,8 +19,9 @@ public class GameModePrefabs : ScriptableObject
                 return GoalOrNothingMode;
             case GameModeEnum.TimeAttack:
                 return TimeAttackMode;
-            case GameModeEnum.RoundTheWorld:
             case GameModeEnum.InTheBin:
+                return InTheBinMode;
+            case GameModeEnum.RoundTheWorld:
             default:
                 Debug.LogError($"Game mode {gameModeEnum} not found.");
                 return null;

@@ -10,4 +10,15 @@ public static class ScoreFormat
     {
         return $"{goals}.{behinds} ({total})";
     }
+
+    /// <summary>The score as the given mode shows it: AFL format, or a bin count for In the Bin.</summary>
+    public static string ForMode(GameModeEnum mode, PlayerScoreData data)
+    {
+        return mode == GameModeEnum.InTheBin ? Bins(data.BinGoalCount) : Afl(data);
+    }
+
+    public static string Bins(int count)
+    {
+        return count == 1 ? "1 BIN" : $"{count} BINS";
+    }
 }

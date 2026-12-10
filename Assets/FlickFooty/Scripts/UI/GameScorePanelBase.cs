@@ -16,7 +16,7 @@ public class GameScorePanelBase : MonoBehaviour
         PlayerScore.OnScoreUpdated += OnScoreUpdated;
         GameManager.OnGameStateChanged += OnGameStateChanged;
         // The panel is created after GameStarted has already fired, so set the initial text here.
-        scoreText.text = ScoreFormat.Afl(0, 0, 0);
+        scoreText.text = FormatScore(default);
     }
 
     public void OnDestroy()
@@ -47,11 +47,14 @@ public class GameScorePanelBase : MonoBehaviour
         }
     }
 
+    /// <summary>How the HUD shows the running score. AFL format unless a mode overrides it.</summary>
+    protected virtual string FormatScore(PlayerScoreData data) => ScoreFormat.Afl(data);
+
     protected virtual void OnScoreUpdated(PlayerScoreData playerScoreData)
     {
         if (playerScoreData.Score == 0)
         {
-            scoreText.text = ScoreFormat.Afl(playerScoreData);
+            scoreText.text = FormatScore(playerScoreData);
             return;
         }
         // Unscaled so the score ticks over on time even during goal slow motion.
@@ -59,7 +62,7 @@ public class GameScorePanelBase : MonoBehaviour
         rt.DOKill(true);
         rt.DOScale(new Vector3(1.2f, 1.2f, 1.2f), 0.3f).SetUpdate(true).OnComplete(() =>
         {
-            scoreText.text = ScoreFormat.Afl(playerScoreData);
+            scoreText.text = FormatScore(playerScoreData);
             rt.DOScale(Vector3.one, 0.2f).SetUpdate(true);
         });
     }
@@ -72,10 +75,19 @@ public class GameScorePanelBase : MonoBehaviour
             return;
         }
         
-        feedbackText.text = "";
+        var headline = Headline(kickData);
+        feedbackText.text = headline + BuildSubline(kickData);
 
-        
-        var headline = kickData.Result switch
+        // Unscaled so the pop still snaps during goal slow motion.
+        PopFeedback(kickData);
+        StopAllCoroutines();
+        StartCoroutine(DelayClearNotificationText(2f));
+    }
+
+    /// <summary>Big banner text for a kick result. Modes can override it.</summary>
+    protected virtual string Headline(KickData kickData)
+    {
+        return kickData.Result switch
         {
             KickResult.Goal => "GOAL!",
             KickResult.OutOfBounds => "OUT!",
@@ -86,23 +98,22 @@ public class GameScorePanelBase : MonoBehaviour
             KickResult.BinGoal => "SWISH!",
             _ => ""
         };
-        feedbackText.text = headline + BuildSubline(kickData);
+    }
 
-        // Unscaled so the pop still snaps during goal slow motion.
-        var isGoal = kickData.Result == KickResult.Goal;
+    private void PopFeedback(KickData kickData)
+    {
+        var isGoal = kickData.Result is KickResult.Goal or KickResult.BinGoal;
         var rt = feedbackText.rectTransform;
         rt.DOKill();
         rt.localScale = Vector3.one * (isGoal ? 0.4f : 0.7f);
         rt.DOScale(Vector3.one, isGoal ? 0.45f : 0.3f).SetEase(Ease.OutBack, isGoal ? 2.5f : 1.7f).SetUpdate(true);
-        StopAllCoroutines();
-        StartCoroutine(DelayClearNotificationText(2f));
     }
     
     /// <summary>Second, smaller line under the headline, e.g. "38m - 3 IN A ROW".</summary>
     private static string BuildSubline(KickData kickData)
     {
         var parts = new System.Collections.Generic.List<string>(2);
-        if (kickData.DistanceMetres > 0f && kickData.Result is KickResult.Goal or KickResult.Point or KickResult.HitGoalPost)
+        if (kickData.DistanceMetres > 0f && kickData.Result is KickResult.Goal or KickResult.Point or KickResult.HitGoalPost or KickResult.BinGoal)
         {
             parts.Add($"{Mathf.RoundToInt(kickData.DistanceMetres)}m");
         }
@@ -117,7 +128,7 @@ public class GameScorePanelBase : MonoBehaviour
     {
         SetUIVisibility(true);
         feedbackText.text = "";
-        scoreText.text = ScoreFormat.Afl(0, 0, 0);
+        scoreText.text = FormatScore(default);
     }
     
     IEnumerator DelayClearNotificationText(float delay)

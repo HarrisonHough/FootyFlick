@@ -253,14 +253,14 @@ public class Ball : MonoBehaviour
         if (disableScoring) return;
 
         var reachedGoals = currentKickData.Result is KickResult.Goal or KickResult.Point
-            or KickResult.HitGoalPost or KickResult.HitPointPost;
+            or KickResult.HitGoalPost or KickResult.HitPointPost or KickResult.BinGoal;
         if (reachedGoals)
         {
             var delta = currentKickData.CollisionPoint - currentKickData.LaunchPosition;
             delta.y = 0f;
             currentKickData.DistanceMetres = delta.magnitude * KickData.MetresPerUnit;
         }
-        goalStreak = currentKickData.Result == KickResult.Goal ? goalStreak + 1 : 0;
+        goalStreak = currentKickData.Result is KickResult.Goal or KickResult.BinGoal ? goalStreak + 1 : 0;
         currentKickData.GoalStreak = goalStreak;
 
         OnKickComplete?.Invoke(currentKickData);

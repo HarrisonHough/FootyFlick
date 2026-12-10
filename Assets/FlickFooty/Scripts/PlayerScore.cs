@@ -74,11 +74,18 @@ public class PlayerScore : MonoBehaviour
                 playerScoreData.HitPointPostCount++;
                 AudioController.Instance.PlaySFX( AudioId.BallHitGoalPost);
                 break;
+            case KickResult.BinGoal:
+                playerScoreData.BinGoalCount++;
+                playerScoreData.LongestGoalMetres = Mathf.Max(playerScoreData.LongestGoalMetres, kickData.DistanceMetres);
+                playerScoreData.BestStreak = Mathf.Max(playerScoreData.BestStreak, kickData.GoalStreak);
+                AudioController.Instance.PlaySFX(AudioId.Score);
+                AddToScore(1);
+                break;
             case KickResult.None:
                 AudioController.Instance.PlaySFX(AudioId.OutOfBounds);
                 break;
         }
-        playerScoreData.Accuracy = (float)playerScoreData.GoalCount / playerScoreData.KickCount * 100f;
+        playerScoreData.Accuracy = (float)(playerScoreData.GoalCount + playerScoreData.BinGoalCount) / playerScoreData.KickCount * 100f;
 
         switch (kickData.Style)
         {

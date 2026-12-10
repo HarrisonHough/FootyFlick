@@ -73,6 +73,7 @@ public class KickFeedback : MonoBehaviour
         switch (kick.Result)
         {
             case KickResult.Goal:
+            case KickResult.BinGoal:
                 var big = kick.DistanceMetres >= bigGoalDistanceMetres || kick.GoalStreak >= bigGoalStreak;
                 Haptic(HapticPatterns.PresetType.Success);
                 Shake(big ? bigGoalShake : goalShake);

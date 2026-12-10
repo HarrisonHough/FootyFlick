@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f62b7bcb8f4e07c448619445109f5949, type: 3}
   m_Name: GameModePrefabs
   m_EditorClassIdentifier: 
-  TutorialMode: {fileID: 8165740252400254458, guid: a510030e7cba66342a49bd16d3ea93ab, type: 3}
+  practiceGameMode: {fileID: 8165740252400254458, guid: a510030e7cba66342a49bd16d3ea93ab, type: 3}
   GoalOrNothingMode: {fileID: 7373575500124519385, guid: c043d370837fd3048816eeb49d4a5c3a, type: 3}
   TimeAttackMode: {fileID: 4296547026838645045, guid: c5efb09bf62ff674e8078d55d9e9273d, type: 3}
+  InTheBinMode: {fileID: 856213944393717055, guid: f586cac305dd2834db87338fee8b16f1, type: 3}

@@ -47,7 +47,7 @@ public class ResultsPanel : GameOverPanelBase
 
         gameObject.SetActive(true);
         titleText.text = title;
-        scoreText.text = ScoreFormat.Afl(data);
+        scoreText.text = ScoreFormat.ForMode(mode, data);
         newBestBadge.SetActive(isNewBest);
         bestText.gameObject.SetActive(!isNewBest);
         bestText.text = $"BEST {Mathf.Max(previousBest, data.Score)}";
